@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Préprocessing - Application ML{% endblock %}
+
+{% block content %}
+<div class="step-indicator">
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Import</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Dataset</span>
+    </div>
+    <div class="step active">
+        <i class="bi bi-sliders fs-4"></i>
+        <span>Préprocessing</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-cpu fs-4"></i>
+        <span>Modèle</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-graph-up fs-4"></i>
+        <span>Résultats</span>
+    </div>
+</div>
+
+<div class="row fade-in">
+    <div class="col-12">
+        <div class="card slide-up">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-sliders"></i> Préparation des données
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="preprocessing-form">
+                    <div class="mb-4">
+                        <h6 class="mb-3">
+                            <i class="bi bi-question-circle"></i> Gestion des valeurs manquantes
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check p-3 border rounded hover-glow" style="border-color: var(--bg-tertiary) !important;">
+                                    <input class="form-check-input" type="radio" name="missing_strategy" id="mean" value="mean" checked>
+                                    <label class="form-check-label w-100" for="mean">
+                                        <strong>Moyenne</strong>
+                                        <br><small class="text-muted">Pour colonnes numériques</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check p-3 border rounded hover-glow" style="border-color: var(--bg-tertiary) !important;">
+                                    <input class="form-check-input" type="radio" name="missing_strategy" id="median" value="median">
+                                    <label class="form-check-label w-100" for="median">
+                                        <strong>Médiane</strong>
+                                        <br><small class="text-muted">Pour colonnes numériques</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check p-3 border rounded hover-glow" style="border-color: var(--bg-tertiary) !important;">
+                                    <input class="form-check-input" type="radio" name="missing_strategy" id="mode" value="mode">
+                                    <label class="form-check-label w-100" for="mode">
+                                        <strong>Mode</strong>
+                                        <br><small class="text-muted">Valeur la plus fréquente</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check p-3 border rounded hover-glow" style="border-color: var(--bg-tertiary) !important;">
+                                    <input class="form-check-input" type="radio" name="missing_strategy" id="drop" value="drop">
+                                    <label class="form-check-label w-100" for="drop">
+                                        <strong>Supprimer</strong>
+                                        <br><small class="text-muted">Lignes avec valeurs manquantes</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="card p-3 hover-glow" style="background: var(--bg-tertiary);">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="encode_categorical" name="encode_categorical" checked>
+                                <label class="form-check-label" for="encode_categorical">
+                                    <strong><i class="bi bi-code-slash"></i> Encoder les variables catégorielles</strong>
+                                    <br><small class="text-muted">Convertit les colonnes textuelles en valeurs numériques</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="card p-3 hover-glow" style="background: var(--bg-tertiary);">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="normalize" name="normalize" checked>
+                                <label class="form-check-label" for="normalize">
+                                    <strong><i class="bi bi-sliders"></i> Normaliser les variables numériques</strong>
+                                    <br><small class="text-muted">Standardise les valeurs (moyenne=0, écart-type=1)</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Note :</strong> Vous pouvez passer cette étape et utiliser le dataset original, 
+                        mais le preprocessing améliore généralement les performances des modèles.
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg hover-glow">
+                            <i class="bi bi-check-circle"></i> Appliquer le preprocessing
+                        </button>
+                        <a href="{{ url_for('model_selection') }}" class="btn btn-secondary btn-lg">
+                            Passer cette étape
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

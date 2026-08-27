@@ -1,0 +1,310 @@
+
+.radial-dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    padding: 2rem 0;
+}
+
+
+.radial-stat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--bg-tertiary);
+    border-radius: var(--radius-xl);
+    transition: var(--transition-base);
+    cursor: pointer;
+}
+
+.radial-stat:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: var(--shadow-xl), var(--shadow-glow);
+    border-color: var(--accent-primary);
+}
+
+
+.radial-chart {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin-bottom: 1rem;
+}
+
+.radial-chart svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.radial-bg {
+    fill: none;
+    stroke: var(--bg-tertiary);
+    stroke-width: 12;
+}
+
+
+.radial-progress {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 471.24; 
+    stroke-dashoffset: 471.24;
+    transition: stroke-dashoffset 1.5s ease-in-out;
+    filter: drop-shadow(0 0 8px currentColor);
+}
+
+.radial-stat.success .radial-progress {
+    stroke: var(--accent-green);
+    color: var(--accent-green);
+}
+
+.radial-stat.warning .radial-progress {
+    stroke: var(--warning);
+    color: var(--warning);
+}
+
+.radial-stat.info .radial-progress {
+    stroke: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.radial-stat.primary .radial-progress {
+    stroke: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.radial-stat.secondary .radial-progress {
+    stroke: var(--accent-secondary);
+    color: var(--accent-secondary);
+}
+
+.radial-stat.cyan .radial-progress {
+    stroke: var(--accent-cyan);
+    color: var(--accent-cyan);
+}
+
+.radial-stat.pink .radial-progress {
+    stroke: var(--accent-pink);
+    color: var(--accent-pink);
+}
+
+.radial-stat.cyan .radial-progress {
+    stroke: var(--accent-cyan);
+    color: var(--accent-cyan);
+}
+
+.radial-stat.pink .radial-progress {
+    stroke: var(--accent-pink);
+    color: var(--accent-pink);
+}
+
+
+.radial-value {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 10;
+}
+
+.radial-value-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    display: block;
+}
+
+.radial-value-unit {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-top: 0.25rem;
+}
+
+.radial-value-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+
+.radial-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    transition: var(--transition-base);
+}
+
+.radial-stat:hover .radial-icon {
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 10px currentColor);
+}
+
+.radial-stat.success .radial-icon {
+    color: var(--accent-green);
+}
+
+.radial-stat.warning .radial-icon {
+    color: var(--warning);
+}
+
+.radial-stat.info .radial-icon {
+    color: var(--accent-primary);
+}
+
+.radial-stat.primary .radial-icon {
+    color: var(--accent-primary);
+}
+
+.radial-stat.secondary .radial-icon {
+    color: var(--accent-secondary);
+}
+
+.radial-stat.cyan .radial-icon {
+    color: var(--accent-cyan);
+}
+
+.radial-stat.pink .radial-icon {
+    color: var(--accent-pink);
+}
+
+
+.radial-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+    margin-top: 0.5rem;
+}
+
+.radial-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 0.25rem;
+}
+
+
+.radial-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition-base);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--bg-tertiary);
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.radial-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--bg-card);
+}
+
+.radial-stat:hover .radial-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-15px);
+}
+
+
+@keyframes radialFill {
+    from {
+        stroke-dashoffset: 471.24;
+    }
+    to {
+        stroke-dashoffset: var(--target-offset);
+    }
+}
+
+.radial-progress.animate {
+    animation: radialFill 1.5s ease-in-out forwards;
+}
+
+
+.radial-stat::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, currentColor 0%, transparent 70%);
+    opacity: 0;
+    transition: var(--transition-base);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.radial-stat:hover::before {
+    opacity: 0.1;
+}
+
+
+@media (max-width: 768px) {
+    .radial-dashboard {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+    
+    .radial-chart {
+        width: 150px;
+        height: 150px;
+    }
+    
+    .radial-value-number {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .radial-dashboard {
+        grid-template-columns: 1fr;
+    }
+}
+
+.radial-progress.gradient {
+    stroke: url(#gradient);
+}
+
+.radial-stat.gradient-defs {
+    position: relative;
+}
+
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.radial-value-number.pulse {
+    animation: pulse 2s ease-in-out infinite;
+}

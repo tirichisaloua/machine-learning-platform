@@ -1,0 +1,518 @@
+{% extends "base.html" %}
+
+{% block title %}Résultats - Application ML{% endblock %}
+
+{% block content %}
+<div class="step-indicator">
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Import</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Dataset</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Préprocessing</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Modèle</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Entraînement</span>
+    </div>
+</div>
+
+
+<div class="dashboard-container fade-in">
+   
+    {% if explanation %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info fade-in" style="background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #6366f1;">
+                <div class="d-flex align-items-start">
+                    <i class="bi bi-info-circle me-3" style="font-size: 1.5rem; color: #6366f1;"></i>
+                    <div>
+                        <h5 style="color: #f1f5f9; margin-bottom: 0.5rem;">{{ explanation.title }}</h5>
+                        <p style="color: #cbd5e1; margin-bottom: 0.5rem;">
+                            <strong>Primary Metric:</strong> {{ explanation.primary_metric }} - {{ explanation.interpretation }}
+                        </p>
+                        {% if explanation.secondary_metric %}
+                        <p style="color: #cbd5e1; margin-bottom: 0.5rem;">
+                            <strong>Secondary Metric:</strong> {{ explanation.secondary_metric }} - {{ explanation.secondary_interpretation }}
+                        </p>
+                         {% endif %}
+                        {% if explanation.cluster_info %}
+                        <p style="color: #cbd5e1; margin-bottom: 0.5rem;">
+                            <strong>{{ explanation.cluster_info }}</strong>
+                        </p>
+                        {% endif %}
+                        {% if explanation.warnings %}
+                        <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #334155;">
+                            <strong style="color: #f59e0b;">Recommendations:</strong>
+                            <ul style="margin: 0.5rem 0 0 1.5rem; padding: 0;">
+                                {% for warning in explanation.warnings %}
+                                <li style="color: #f59e0b; margin: 0.25rem 0;">{{ warning }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="metric-card slide-up" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+                <div class="metric-icon">
+                    <i class="bi bi-cpu"></i>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-label">Modèle</div>
+                    <div class="metric-value">{{ results['model_name'].replace('_', ' ').title() }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="metric-card slide-up" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <div class="metric-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-label">Type</div>
+                    <div class="metric-value">{{ results['problem_type'].title() }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="metric-card slide-up" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">
+                <div class="metric-icon">
+                    <i class="bi bi-pie-chart"></i>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-label">Test Size</div>
+                    <div class="metric-value">{{ (results['test_size'] * 100) | round }}%</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="metric-card slide-up" style="background: linear-gradient(135deg, #ec4899, #db2777);">
+                <div class="metric-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-label">Statut</div>
+                    <div class="metric-value">Entraîné</div>
+                </div>
+            </div>
+        </div>
+        {% if results['problem_type'] == 'clustering' %}
+        <div class="col-md-3 mb-3">
+            <div class="metric-card slide-up" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">
+                <div class="metric-icon">
+                    <i class="bi bi-list-ol"></i>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-label">Clusters</div>
+                    <div class="metric-value">{{ results['metrics']['n_clusters'] | int }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    
+    <div class="row mb-4">
+        {% if results['problem_type'] == 'classification' %}
+        
+            <div class="col-md-4 col-lg-3 mb-3">
+                <div class="performance-card slide-up">
+                    <div class="performance-header">
+                        <i class="bi bi-bullseye"></i>
+                        <span class="performance-label">Accuracy</span>
+                    </div>
+                    <div class="performance-value">
+                        {{ "%.2f"|format(results['metrics']['accuracy'] * 100) }}%
+                    </div>
+                    <div class="performance-bar">
+                        <div class="performance-bar-fill" style="width: {{ (results['metrics']['accuracy'] * 100) | round }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="col-md-4 col-lg-3 mb-3">
+                <div class="performance-card slide-up">
+                    <div class="performance-header">
+                        <i class="bi bi-target"></i>
+                        <span class="performance-label">Precision</span>
+                    </div>
+                    <div class="performance-value">
+                        {{ "%.2f"|format(results['metrics']['precision'] * 100) }}%
+                    </div>
+                    <div class="performance-bar">
+                        <div class="performance-bar-fill" style="width: {{ (results['metrics']['precision'] * 100) | round }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+    
+            <div class="col-md-4 col-lg-3 mb-3">
+                <div class="performance-card slide-up">
+                    <div class="performance-header">
+                        <i class="bi bi-activity"></i>
+                        <span class="performance-label">Recall</span>
+                    </div>
+                    <div class="performance-value">
+                        {{ "%.2f"|format(results['metrics']['recall'] * 100) }}%
+                    </div>
+                    <div class="performance-bar">
+                        <div class="performance-bar-fill" style="width: {{ (results['metrics']['recall'] * 100) | round }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="col-md-4 col-lg-3 mb-3">
+                <div class="performance-card slide-up">
+                    <div class="performance-header">
+                        <i class="bi bi-graph-up"></i>
+                        <span class="performance-label">F1-Score (Weighted)</span>
+                    </div>
+                    <div class="performance-value">
+                        {{ "%.2f"|format(results['metrics']['f1_score'] * 100) }}%
+                    </div>
+                    <div class="performance-bar">
+                        <div class="performance-bar-fill" style="width: {{ (results['metrics']['f1_score'] * 100) | round }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+        {% elif results['problem_type'] == 'regression' %}
+            
+            {% for metric, value in results['metrics'].items() %}
+                {% if metric not in ['train_r2', 'rmse_train', 'mae_train'] %}
+                <div class="col-md-4 col-lg-3 mb-3">
+                    <div class="performance-card slide-up">
+                        <div class="performance-header">
+                            <i class="bi bi-{% if metric == 'r2_test' %}graph-up-arrow{% elif metric == 'rmse_test' %}exclamation-triangle{% elif metric == 'mae_test' %}speedometer2{% else %}percent{% endif %}"></i>
+                            <span class="performance-label">
+                                {% if metric == 'r2_test' %}R² Score
+                                {% elif metric == 'rmse_test' %}RMSE
+                                {% elif metric == 'mae_test' %}MAE
+                                {% else %}{{ metric.replace('_', ' ').title() }}{% endif %}
+                            </span>
+                        </div>
+                        <div class="performance-value">
+                            {% if value is number %}
+                                {{ "%.4f"|format(value) }}
+                            {% else %}
+                                {{ value }}
+                            {% endif %}
+                        </div>
+                        <div class="performance-indicator">
+                            {% if metric == 'r2_test' %}
+                                {% if value >= 0.9 %}
+                                    <span class="badge bg-success">Excellent</span>
+                                {% elif value >= 0.7 %}
+                                    <span class="badge bg-info">Good</span>
+                                {% elif value >= 0.5 %}
+                                    <span class="badge bg-warning">Fair</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Poor</span>
+                                {% endif %}
+                            {% elif metric == 'rmse_test' or metric == 'mae_test' %}
+                                <span class="text-muted" style="font-size: 0.85rem;">Lower is better</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% elif results['problem_type'] == 'clustering' %}
+            
+            {% for metric, value in results['metrics'].items() %}
+            {% if metric != 'n_clusters' %}
+            <div class="col-md-4 col-lg-3 mb-3">
+                <div class="performance-card slide-up">
+                    <div class="performance-header">
+                        <i class="bi bi-diagram-3"></i>
+                        <span class="performance-label">
+                            {% if metric == 'silhouette_score' %}Silhouette Score
+                            {% elif metric == 'davies_bouldin' %}Davies-Bouldin
+                            {% elif metric == 'calinski_harabasz' %}Calinski-Harabasz
+                            {% elif metric == 'inertia' %}Inertia
+                            {% else %}{{ metric.replace('_', ' ').title() }}{% endif %}
+                        </span>
+                    </div>
+                    <div class="performance-value">
+                        {% if value is number %}
+                            {% if metric == 'inertia' %}{{ "%.2f"|format(value) }}
+                            {% elif metric == 'calinski_harabasz' %}{{ "%.2f"|format(value) }}
+                            {% else %}{{ "%.4f"|format(value) }}{% endif %}
+                        {% else %}
+                            {{ value }}
+                        {% endif %}
+                    </div>
+                    <div class="performance-indicator">
+                        {% if metric == 'silhouette_score' %}
+                            {% if value >= 0.7 %}
+                                <span class="badge bg-success">Strong</span>
+                            {% elif value >= 0.5 %}
+                                <span class="badge bg-info">Good</span>
+                            {% elif value >= 0.25 %}
+                                <span class="badge bg-warning">Fair</span>
+                            {% else %}
+                                <span class="badge bg-danger">Weak</span>
+                            {% endif %}
+                        {% elif metric == 'davies_bouldin' %}
+                            {% if value is number and value != value %}
+                                {# Handle inf value #}
+                                <span class="text-muted" style="font-size: 0.85rem;">Lower is better</span>
+                            {% elif value < 0.5 %}
+                                <span class="badge bg-success">Excellent</span>
+                            {% elif value < 1.0 %}
+                                <span class="badge bg-info">Good</span>
+                            {% elif value < 2.0 %}
+                                <span class="badge bg-warning">Fair</span>
+                            {% else %}
+                                <span class="badge bg-danger">Poor</span>
+                            {% endif %}
+                        {% elif metric == 'calinski_harabasz' %}
+                            <span class="text-muted" style="font-size: 0.85rem;">Higher is better</span>
+                        {% elif metric == 'inertia' %}
+                            <span class="text-muted" style="font-size: 0.85rem;">Lower is better</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    
+    <div class="row mb-4">
+        {% if visualizations %}
+            {% for viz_name, viz_data in visualizations.items() %}
+            <div class="col-lg-12 mb-4">
+                <div class="card" style="background: #0f172a; border: 2px solid #334155;">
+                    <div class="card-body p-0">
+                        <img src="data:image/png;base64,{{ viz_data }}" class="card-img-top" alt="Visualization" style="width: 100%; height: auto;">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <button class="btn btn-primary me-2" onclick="window.history.back()">
+                <i class="bi bi-arrow-left"></i> Back
+            </button>
+            <button class="btn btn-success" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print Results
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.dashboard-container {
+    padding: 0;
+}
+
+
+.metric-card {
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition-base);
+    min-height: 120px;
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+}
+
+.metric-icon {
+    font-size: 2.5rem;
+    opacity: 0.9;
+}
+
+.metric-content {
+    flex: 1;
+}
+
+.metric-label {
+    font-size: 0.875rem;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.metric-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+
+.performance-card {
+    background: var(--bg-card);
+    border: 1px solid var(--bg-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    transition: var(--transition-base);
+    height: 100%;
+}
+
+.performance-card:hover {
+    border-color: var(--accent-primary);
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-3px);
+}
+
+.performance-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.performance-header i {
+    color: var(--accent-primary);
+    font-size: 1.25rem;
+}
+
+.performance-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+}
+
+.performance-bar {
+    height: 6px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+
+.performance-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
+    border-radius: var(--radius-md);
+    transition: width var(--transition-slow);
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+}
+
+.performance-indicator {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+}
+
+.card {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition-base);
+    height: 100%;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-xl), var(--shadow-glow);
+    transform: translateY(-3px);
+}
+
+.card-body {
+    padding: 1.5rem;
+    background: var(--bg-secondary);
+}
+
+.card-img-top {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    max-height: 450px;
+    object-fit: contain;
+}
+
+.dashboard-section-title {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--accent-primary);
+}
+
+.dashboard-section-title i {
+    color: var(--accent-primary);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function saveModel(event) {
+        event.preventDefault();
+        const filename = document.getElementById('model_filename').value;
+        const messageDiv = document.getElementById('save_message');
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="loader"></span> Sauvegarde...';
+        
+        fetch('{{ url_for("save_model") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'filename=' + encodeURIComponent(filename)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                messageDiv.innerHTML = '<div class="alert alert-success"><i class="bi bi-check-circle"></i> ' + data.message + '</div>';
+                submitBtn.innerHTML = '<i class="bi bi-download"></i> Sauvegarder';
+            } else {
+                messageDiv.innerHTML = '<div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> Erreur : ' + data.error + '</div>';
+                submitBtn.innerHTML = '<i class="bi bi-download"></i> Sauvegarder';
+            }
+            submitBtn.disabled = false;
+        })
+        .catch(error => {
+            messageDiv.innerHTML = '<div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> Erreur lors de la sauvegarde</div>';
+            submitBtn.innerHTML = '<i class="bi bi-download"></i> Sauvegarder';
+            submitBtn.disabled = false;
+        });
+    }
+</script>
+{% endblock %}

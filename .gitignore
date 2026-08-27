@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+.venv/
+
+# Fichiers générés par l'app (datasets, modèles uploadés par les utilisateurs)
+ui/uploads/*
+ui/temp_datasets/*
+ui/saved_models/*
+ui/exports/images/*
+ui/exports/models/*
+ui/exports/reports/*
+exports/images/*
+exports/models/*
+exports/reports/*
+!**/.gitkeep
+
+# Variables d'environnement
+.env
+.env.local
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Build
+build/
+dist/

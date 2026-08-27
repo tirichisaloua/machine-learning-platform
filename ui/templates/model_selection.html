@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+
+{% block title %}Sélection du modèle - Application ML{% endblock %}
+
+{% block content %}
+<div class="step-indicator">
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Import</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Dataset</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Préprocessing</span>
+    </div>
+    <div class="step active">
+        <i class="bi bi-cpu fs-4"></i>
+        <span>Modèle</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-graph-up fs-4"></i>
+        <span>Résultats</span>
+    </div>
+</div>
+
+<div class="row fade-in">
+    <div class="col-12">
+        <div class="card slide-up">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-cpu"></i> Sélection du type de problème et du modèle
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="model-selection-form">
+                    <div class="mb-4">
+                        <h6 class="mb-3">
+                            <i class="bi bi-diagram-3"></i> Type de problème
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('classification').click();">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="problem_type" id="classification" value="classification" checked>
+                                        <label class="form-check-label w-100" for="classification">
+                                            <strong><i class="bi bi-tags"></i> Classification</strong>
+                                            <br><small class="text-muted">Prédire une catégorie/classe</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('regression').click();">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="problem_type" id="regression" value="regression">
+                                        <label class="form-check-label w-100" for="regression">
+                                            <strong><i class="bi bi-graph-up"></i> Régression</strong>
+                                            <br><small class="text-muted">Prédire une valeur numérique</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('clustering').click();">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="problem_type" id="clustering" value="clustering">
+                                        <label class="form-check-label w-100" for="clustering">
+                                            <strong><i class="bi bi-diagram-3"></i> Clustering</strong>
+                                            <br><small class="text-muted">Grouper les données</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="mb-3">
+                            <i class="bi bi-bullseye"></i> Colonne cible (Target)
+                        </h6>
+                        <div id="target_section">
+                            <select class="form-select form-select-lg" name="target_column" id="target_column" required>
+                                <option value="">-- Sélectionner une colonne --</option>
+                                {% for col in columns %}
+                                <option value="{{ col }}">{{ col }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text text-muted">
+                                <i class="bi bi-info-circle"></i> Cette colonne sera utilisée comme variable à prédire
+                            </div>
+                        </div>
+                        <div id="clustering_info" style="display: none;" class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Clustering est un apprentissage non supervisé - aucune colonne cible n'est nécessaire
+                        </div>
+                    </div>
+
+                    <div class="mb-4" id="model_selection">
+                        <h6 class="mb-3">
+                            <i class="bi bi-gear"></i> Modèle d'apprentissage
+                        </h6>
+                        
+                      
+                        <div id="classification_models" class="model-group">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('logistic_regression').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="logistic_regression" value="logistic_regression" checked>
+                                            <label class="form-check-label w-100" for="logistic_regression">
+                                                <strong>Régression Logistique</strong>
+                                                <div class="tooltip-wrapper mt-2">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-question-circle"></i> Algorithme linéaire pour classification binaire/multi-classe
+                                                    </small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('decision_tree').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="decision_tree" value="decision_tree">
+                                            <label class="form-check-label w-100" for="decision_tree">
+                                                <strong>Arbre de Décision</strong>
+                                                <div class="tooltip-wrapper mt-2">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-question-circle"></i> Modèle basé sur des règles de décision
+                                                    </small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('random_forest').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="random_forest" value="random_forest">
+                                            <label class="form-check-label w-100" for="random_forest">
+                                                <strong>Random Forest</strong>
+                                                <div class="tooltip-wrapper mt-2">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-question-circle"></i> Ensemble d'arbres de décision
+                                                    </small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('knn').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="knn" value="knn">
+                                            <label class="form-check-label w-100" for="knn">
+                                                <strong>K-Nearest Neighbors</strong>
+                                                <div class="tooltip-wrapper mt-2">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-question-circle"></i> Classification basée sur les k plus proches voisins
+                                                    </small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('svm').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="svm" value="svm">
+                                            <label class="form-check-label w-100" for="svm">
+                                                <strong>Support Vector Machine</strong>
+                                                <div class="tooltip-wrapper mt-2">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-question-circle"></i> Machine à vecteurs de support
+                                                    </small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('naive_bayes').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="naive_bayes" value="naive_bayes">
+                                            <label class="form-check-label w-100" for="naive_bayes">
+                                                <strong>Naïf Bayésien</strong>
+                                                <div class="tooltip-wrapper mt-2">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-question-circle"></i> Classificateur probabiliste basé sur le théorème de Bayes
+                                                    </small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('neural_network').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="neural_network" value="neural_network">
+                                            <label class="form-check-label w-100" for="neural_network">
+                                                <strong>Réseau de Neurones (MLP)</strong>
+                                                <div class="tooltip-wrapper mt-2">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-question-circle"></i> Perceptron multicouche
+                                                    </small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                      
+                        <div id="regression_models" class="model-group" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('linear_regression').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="linear_regression" value="linear_regression" checked>
+                                            <label class="form-check-label w-100" for="linear_regression">
+                                                <strong>Régression Linéaire</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('decision_tree_reg').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="decision_tree_reg" value="decision_tree">
+                                            <label class="form-check-label w-100" for="decision_tree_reg">
+                                                <strong>Arbre de Décision</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('random_forest_reg').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="random_forest_reg" value="random_forest">
+                                            <label class="form-check-label w-100" for="random_forest_reg">
+                                                <strong>Random Forest</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('knn_reg').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="knn_reg" value="knn">
+                                            <label class="form-check-label w-100" for="knn_reg">
+                                                <strong>K-Nearest Neighbors</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('svm_reg').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="svm_reg" value="svm">
+                                            <label class="form-check-label w-100" for="svm_reg">
+                                                <strong>Support Vector Machine</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('neural_network_reg').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="neural_network_reg" value="neural_network">
+                                            <label class="form-check-label w-100" for="neural_network_reg">
+                                                <strong>Réseau de Neurones (MLP)</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Clustering -->
+                        <div id="clustering_models" class="model-group" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card p-3 hover-glow border-2" style="border-color: var(--bg-tertiary) !important; cursor: pointer;" onclick="document.getElementById('kmeans').click();">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="model_name" id="kmeans" value="kmeans" checked>
+                                            <label class="form-check-label w-100" for="kmeans">
+                                                <strong>K-Means</strong>
+                                                <div class="tooltip-wrapper mt-2">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-question-circle"></i> Algorithme de clustering partitionnel
+                                                    </small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                 
+                    <div class="mb-4" id="clustering_params" style="display: none;">
+                        <h6 class="mb-3">
+                            <i class="bi bi-sliders"></i> Paramètres du Clustering
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="n_clusters" class="form-label">
+                                    <strong>Nombre de clusters (K)</strong>
+                                    <span class="badge bg-info ms-2" id="clusters_display">3</span>
+                                </label>
+                                <input type="range" class="form-range" id="n_clusters" name="n_clusters" min="2" max="10" value="3" onchange="updateClustersDisplay()">
+                                <div class="form-text text-muted mt-2">
+                                    <i class="bi bi-info-circle"></i> Essayez différentes valeurs pour trouver le nombre optimal. Utilisez la courbe de silhouette pour évaluer la qualit�� du clustering.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="alert alert-warning" role="alert">
+                                    <strong>Conseil :</strong> Pour le dataset client, essayez 3-5 clusters. Plus la valeur est élevée, plus les groupes sont spécifiques.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-arrow-right"></i> Suivant: Entraînement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  
+    document.querySelectorAll('input[name="problem_type"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const problemType = this.value;
+            updateModelSelection(problemType);
+            updateTargetColumnVisibility(problemType);
+            updateClusteringParamsVisibility(problemType);
+        });
+    });
+    
+    function updateModelSelection(problemType) {
+       
+        document.querySelectorAll('.model-group').forEach(group => {
+            group.style.display = 'none';
+        });
+        
+  
+        const targetGroup = document.getElementById(problemType + '_models');
+        if (targetGroup) {
+            targetGroup.style.display = 'block';
+            targetGroup.classList.add('fade-in');
+            
+          
+            const firstModel = targetGroup.querySelector('input[type="radio"]');
+            if (firstModel) {
+                firstModel.checked = true;
+            }
+        }
+    }
+    
+    
+    function updateTargetColumnVisibility(problemType) {
+        const targetSection = document.getElementById('target_section');
+        const clusteringInfo = document.getElementById('clustering_info');
+        const targetSelect = document.getElementById('target_column');
+        
+        if (problemType === 'clustering') {
+            
+            targetSection.style.display = 'none';
+            clusteringInfo.style.display = 'block';
+            targetSelect.removeAttribute('required');
+            targetSelect.value = '';
+        } else {
+            
+            targetSection.style.display = 'block';
+            clusteringInfo.style.display = 'none';
+            targetSelect.setAttribute('required', 'required');
+        }
+    }
+
+
+    function updateClusteringParamsVisibility(problemType) {
+        const clusteringParams = document.getElementById('clustering_params');
+        if (problemType === 'clustering') {
+            clusteringParams.style.display = 'block';
+            clusteringParams.classList.add('fade-in');
+        } else {
+            clusteringParams.style.display = 'none';
+        }
+    }
+
+    
+    function updateClustersDisplay() {
+        const nClusters = document.getElementById('n_clusters').value;
+        const clustersDisplay = document.getElementById('clusters_display');
+        clustersDisplay.textContent = nClusters;
+    }
+    
+  
+    const checkedRadio = document.querySelector('input[name="problem_type"]:checked');
+    if (checkedRadio) {
+        updateModelSelection(checkedRadio.value);
+        updateTargetColumnVisibility(checkedRadio.value);
+        updateClusteringParamsVisibility(checkedRadio.value);
+    }
+</script>
+{% endblock %}

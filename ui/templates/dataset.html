@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+
+{% block title %}Informations du dataset - Application ML{% endblock %}
+
+{% block content %}
+<div class="step-indicator">
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Import</span>
+    </div>
+    <div class="step active">
+        <i class="bi bi-table fs-4"></i>
+        <span>Dataset</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-sliders fs-4"></i>
+        <span>Préprocessing</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-cpu fs-4"></i>
+        <span>Modèle</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-graph-up fs-4"></i>
+        <span>Résultats</span>
+    </div>
+</div>
+
+
+<div class="dashboard-container fade-in">
+ 
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-header-card slide-up">
+                <div class="dashboard-header-content">
+                    <div class="dashboard-header-icon">
+                        <i class="bi bi-file-earmark-spreadsheet"></i>
+                    </div>
+                    <div class="dashboard-header-text">
+                        <h3 class="mb-1">{{ filename }}</h3>
+                        <p class="text-muted mb-0">Dataset importé avec succès</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="radial-dashboard fade-in">
+        {% set total_cells = info.shape[0] * info.shape[1] %}
+        {% set missing_count = info.missing_values.values() | sum %}
+        {% set complete_count = total_cells - missing_count %}
+        {% set missing_pct = (missing_count / total_cells * 100) | round(1) %}
+        {% set complete_pct = (complete_count / total_cells * 100) | round(1) %}
+        {% set numeric_count = namespace(value=0) %}
+        {% set categorical_count = namespace(value=0) %}
+        {% for col, dtype in info.dtypes.items() %}
+            {% if dtype in ['int64', 'float64', 'int32', 'float32'] %}
+                {% set numeric_count.value = numeric_count.value + 1 %}
+            {% else %}
+                {% set categorical_count.value = categorical_count.value + 1 %}
+            {% endif %}
+        {% endfor %}
+        {% set numeric_pct = (numeric_count.value / info.shape[1] * 100) | round(1) %}
+        {% set categorical_pct = (categorical_count.value / info.shape[1] * 100) | round(1) %}
+        
+
+        <div class="radial-stat primary" 
+             data-value="{{ info.shape[0] }}" 
+             data-max="{{ [info.shape[0], 10000] | max }}"
+             data-format="integer"
+             data-tooltip="{{ info.shape[0] }} observations chargées">
+            <i class="bi bi-list-ul radial-icon"></i>
+            <div class="radial-chart">
+                <div class="radial-value">
+                    <span class="radial-value-number">{{ info.shape[0] | int }}</span>
+                    <span class="radial-value-label">Lignes</span>
+                </div>
+            </div>
+            <div class="radial-label">Observations</div>
+            <div class="radial-subtitle">Total des enregistrements</div>
+        </div>
+
+ 
+        <div class="radial-stat success" 
+             data-value="{{ info.shape[1] }}" 
+             data-max="{{ [info.shape[1], 50] | max }}"
+             data-format="integer"
+             data-tooltip="{{ info.shape[1] }} variables dans le dataset">
+            <i class="bi bi-columns radial-icon"></i>
+            <div class="radial-chart">
+                <div class="radial-value">
+                    <span class="radial-value-number">{{ info.shape[1] | int }}</span>
+                    <span class="radial-value-label">Colonnes</span>
+                </div>
+            </div>
+            <div class="radial-label">Variables</div>
+            <div class="radial-subtitle">Caractéristiques</div>
+        </div>
+
+      
+        <div class="radial-stat warning" 
+             data-value="{{ missing_pct }}" 
+             data-max="100"
+             data-format="percentage"
+             data-tooltip="{{ missing_count }} valeurs manquantes ({{ missing_pct }}%)">
+            <i class="bi bi-exclamation-triangle radial-icon"></i>
+            <div class="radial-chart">
+                <div class="radial-value">
+                    <span class="radial-value-number">{{ missing_pct }}%</span>
+                    <span class="radial-value-label">Manquantes</span>
+                </div>
+            </div>
+            <div class="radial-label">Valeurs manquantes</div>
+            <div class="radial-subtitle">{{ missing_count }} cellules vides</div>
+        </div>
+
+    
+        <div class="radial-stat cyan" 
+             data-value="{{ complete_pct }}" 
+             data-max="100"
+             data-format="percentage"
+             data-tooltip="{{ complete_count }} valeurs complètes ({{ complete_pct }}%)">
+            <i class="bi bi-check-circle radial-icon"></i>
+            <div class="radial-chart">
+                <div class="radial-value">
+                    <span class="radial-value-number">{{ complete_pct }}%</span>
+                    <span class="radial-value-label">Complètes</span>
+                </div>
+            </div>
+            <div class="radial-label">Valeurs complètes</div>
+            <div class="radial-subtitle">{{ complete_count }} cellules remplies</div>
+        </div>
+
+
+        <div class="radial-stat primary" 
+             data-value="{{ numeric_pct }}" 
+             data-max="100"
+             data-format="percentage"
+             data-tooltip="{{ numeric_count.value }} colonnes numériques ({{ numeric_pct }}%)">
+            <i class="bi bi-123 radial-icon"></i>
+            <div class="radial-chart">
+                <div class="radial-value">
+                    <span class="radial-value-number">{{ numeric_pct }}%</span>
+                    <span class="radial-value-label">Numériques</span>
+                </div>
+            </div>
+            <div class="radial-label">Colonnes numériques</div>
+            <div class="radial-subtitle">{{ numeric_count.value }} variables</div>
+        </div>
+
+        <div class="radial-stat secondary" 
+             data-value="{{ categorical_pct }}" 
+             data-max="100"
+             data-format="percentage"
+             data-tooltip="{{ categorical_count.value }} colonnes catégorielles ({{ categorical_pct }}%)">
+            <i class="bi bi-text-left radial-icon"></i>
+            <div class="radial-chart">
+                <div class="radial-value">
+                    <span class="radial-value-number">{{ categorical_pct }}%</span>
+                    <span class="radial-value-label">Catégorielles</span>
+                </div>
+            </div>
+            <div class="radial-label">Colonnes catégorielles</div>
+            <div class="radial-subtitle">{{ categorical_count.value }} variables</div>
+        </div>
+    </div>
+
+    
+    <div class="row mb-4">
+        <div class="col-md-6 mb-4">
+            <div class="dashboard-card slide-up">
+                <div class="dashboard-card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pie-chart"></i> Répartition des types de données
+                    </h5>
+                </div>
+                <div class="dashboard-card-body">
+                    <div class="data-type-stats">
+                        {% set numeric_count = namespace(value=0) %}
+                        {% set categorical_count = namespace(value=0) %}
+                        {% for col, dtype in info.dtypes.items() %}
+                            {% if dtype in ['int64', 'float64', 'int32', 'float32'] %}
+                                {% set numeric_count.value = numeric_count.value + 1 %}
+                            {% else %}
+                                {% set categorical_count.value = categorical_count.value + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">
+                                <i class="bi bi-123" style="color: #6366f1;"></i>
+                                <span>Numériques</span>
+                            </div>
+                            <div class="stat-value">{{ numeric_count.value }}</div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" style="width: {{ (numeric_count.value / info.shape[1] * 100) | round }}%; background: #6366f1;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">
+                                <i class="bi bi-text-left" style="color: #8b5cf6;"></i>
+                                <span>Catégorielles</span>
+                            </div>
+                            <div class="stat-value">{{ categorical_count.value }}</div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" style="width: {{ (categorical_count.value / info.shape[1] * 100) | round }}%; background: #8b5cf6;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="dashboard-card slide-up">
+                <div class="dashboard-card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Informations générales
+                    </h5>
+                </div>
+                <div class="dashboard-card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Taille totale</div>
+                            <div class="info-value">{{ info.shape[0] | int }} × {{ info.shape[1] | int }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Mémoire estimée</div>
+                            <div class="info-value">
+                                {% set estimated_mb = (info.shape[0] * info.shape[1] * 8) / (1024 * 1024) %}
+                                {{ estimated_mb | round(2) }} MB
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Colonnes avec NaN</div>
+                            <div class="info-value">
+                                {% set cols_with_nan = namespace(count=0) %}
+                                {% for col, count in info.missing_values.items() %}
+                                    {% if count > 0 %}
+                                        {% set cols_with_nan.count = cols_with_nan.count + 1 %}
+                                    {% endif %}
+                                {% endfor %}
+                                {{ cols_with_nan.count }} / {{ info.shape[1] }}
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Qualité des données</div>
+                            <div class="info-value">
+                                {% set total_cells = info.shape[0] * info.shape[1] %}
+                                {% set complete_pct = ((total_cells - (info.missing_values.values() | sum)) / total_cells * 100) | round(1) %}
+                                {% if complete_pct >= 95 %}
+                                    <span class="badge bg-success">Excellent ({{ complete_pct }}%)</span>
+                                {% elif complete_pct >= 80 %}
+                                    <span class="badge bg-info">Bon ({{ complete_pct }}%)</span>
+                                {% elif complete_pct >= 60 %}
+                                    <span class="badge bg-warning">Moyen ({{ complete_pct }}%)</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Faible ({{ complete_pct }}%)</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+ 
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-card slide-up">
+                <div class="dashboard-card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-eye"></i> Aperçu des données (10 premières lignes)
+                    </h5>
+                </div>
+                <div class="dashboard-card-body">
+                    <div class="table-responsive dashboard-table">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    {% for col in info.columns %}
+                                    <th>{{ col }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in info.head %}
+                                <tr>
+                                    {% for col in info.columns %}
+                                    <td>{{ row[col] }}</td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-card slide-up">
+                <div class="dashboard-card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-columns"></i> Détails des colonnes
+                    </h5>
+                </div>
+                <div class="dashboard-card-body">
+                    <div class="table-responsive dashboard-table">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Colonne</th>
+                                    <th>Type</th>
+                                    <th>Valeurs manquantes</th>
+                                    <th>% Manquantes</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for col in info.columns %}
+                                <tr>
+                                    <td><strong>{{ col }}</strong></td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if info.dtypes[col] in ['int64', 'float64', 'int32', 'float32'] %}
+                                                bg-primary
+                                            {% else %}
+                                                bg-secondary
+                                            {% endif %}">
+                                            {{ info.dtypes[col] }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="{% if info.missing_values[col] > 0 %}text-warning{% else %}text-success{% endif %}">
+                                            {{ info.missing_values[col] }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% set missing_pct = (info.missing_values[col] / info.shape[0] * 100) | round(2) %}
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar 
+                                                {% if missing_pct == 0 %}bg-success
+                                                {% elif missing_pct < 10 %}bg-info
+                                                {% elif missing_pct < 30 %}bg-warning
+                                                {% else %}bg-danger{% endif %}" 
+                                                style="width: {{ missing_pct }}%">
+                                                {{ missing_pct }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if info.missing_values[col] == 0 %}
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle"></i> Complet
+                                            </span>
+                                        {% elif info.missing_values[col] / info.shape[0] < 0.1 %}
+                                            <span class="badge bg-info">
+                                                <i class="bi bi-info-circle"></i> Acceptable
+                                            </span>
+                                        {% elif info.missing_values[col] / info.shape[0] < 0.3 %}
+                                            <span class="badge bg-warning">
+                                                <i class="bi bi-exclamation-triangle"></i> Attention
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle"></i> Critique
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="row mt-4 mb-5">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('preprocessing') }}" class="btn btn-primary btn-lg hover-glow me-3">
+            <i class="bi bi-arrow-right"></i> Continuer vers le préprocessing
+        </a>
+        <a href="{{ url_for('upload') }}" class="btn btn-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Changer de dataset
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/radial-charts.css') }}">
+<style>
+
+.dashboard-header-card {
+    background: linear-gradient(135deg, var(--bg-card), var(--bg-tertiary));
+    border: 1px solid var(--bg-tertiary);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.dashboard-header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.dashboard-header-icon {
+    font-size: 3rem;
+    color: var(--accent-primary);
+}
+
+.dashboard-header-text h3 {
+    color: var(--text-primary);
+    font-weight: 700;
+    margin: 0;
+}
+
+
+.dataset-metric-card {
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition-base);
+    min-height: 140px;
+    position: relative;
+    overflow: hidden;
+}
+
+.dataset-metric-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    opacity: 0;
+    transition: var(--transition-base);
+}
+
+.dataset-metric-card:hover::before {
+    opacity: 1;
+}
+
+.dataset-metric-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: var(--shadow-xl);
+}
+
+.dataset-metric-icon {
+    font-size: 3rem;
+    opacity: 0.9;
+    flex-shrink: 0;
+}
+
+.dataset-metric-content {
+    flex: 1;
+}
+
+.dataset-metric-label {
+    font-size: 0.875rem;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dataset-metric-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+}
+
+.dataset-metric-subtitle {
+    font-size: 0.75rem;
+    opacity: 0.8;
+    font-weight: 400;
+}
+
+/* Data Type Stats */
+.data-type-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.stat-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.stat-bar {
+    height: 8px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.stat-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-md);
+    transition: width var(--transition-slow);
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+}
+
+/* Info Grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-label {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.info-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+
+.dashboard-table {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.dashboard-table table {
+    margin: 0;
+}
+
+.dashboard-table thead th {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-weight: 600;
+    border-bottom: 2px solid var(--accent-primary);
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.dashboard-table tbody tr {
+    transition: var(--transition-base);
+}
+
+.dashboard-table tbody tr:hover {
+    background: var(--bg-hover);
+    transform: scale(1.01);
+}
+
+.dashboard-table td {
+    padding: 1rem;
+    border-color: var(--bg-tertiary);
+    color: var(--text-secondary);
+}
+
+.dashboard-table td strong {
+    color: var(--text-primary);
+}
+
+.dashboard-table .progress {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-sm);
+}
+
+.dashboard-table .progress-bar {
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .dataset-metric-card {
+        min-height: 120px;
+    }
+    
+    .dataset-metric-value {
+        font-size: 2rem;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="{{ url_for('static', filename='js/radial-charts.js') }}"></script>
+<script>
+
+    document.addEventListener('DOMContentLoaded', function() {
+     
+        setTimeout(() => {
+            initializeRadialCharts();
+        }, 300);
+    });
+</script>
+{% endblock %}

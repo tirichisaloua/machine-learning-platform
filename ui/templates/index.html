@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Application ML{% endblock %}
+
+{% block content %}
+<div class="row fade-in">
+    <div class="col-12">
+        <div class="card slide-up">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-robot display-1 text-gradient"></i>
+                </div>
+                <h1 class="display-4 mb-4 text-gradient">
+                    Application Machine Learning
+                </h1>
+                <p class="lead mb-4 text-secondary" style="font-size: 1.25rem;">
+                    Plateforme pédagogique pour l'analyse de données et l'apprentissage automatique
+                </p>
+                <p class="text-muted mb-4" style="font-size: 1.1rem;">
+                    Importez vos données, préparez-les, entraînez des modèles et visualisez les résultats
+                </p>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg hover-glow">
+                    <i class="bi bi-cloud-upload"></i> 
+                    Commencer - Importer un dataset
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 slide-up" style="animation-delay: 0.1s;">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-file-earmark-spreadsheet display-4" style="color: #6366f1;"></i>
+                </div>
+                <h5 class="mb-3">Importation CSV</h5>
+                <p class="text-muted">Importez facilement vos fichiers CSV pour l'analyse avec validation automatique</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 slide-up" style="animation-delay: 0.2s;">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-sliders display-4" style="color: #10b981;"></i>
+                </div>
+                <h5 class="mb-3">Préparation des données</h5>
+                <p class="text-muted">Nettoyage, encodage et normalisation automatiques pour optimiser vos modèles</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 slide-up" style="animation-delay: 0.3s;">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-graph-up display-4" style="color: #ec4899;"></i>
+                </div>
+                <h5 class="mb-3">Modèles ML</h5>
+                <p class="text-muted">9 algorithmes différents : régression, classification, clustering</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card slide-up" style="animation-delay: 0.4s;">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle"></i> Fonctionnalités
+                </h5>
+            </div>
+            <div class="card-body" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="mb-3" style="color: var(--accent-primary); font-size: 1.1rem; font-weight: 600;">
+                            <i class="bi bi-list-check" style="color: var(--accent-primary);"></i> Algorithmes disponibles
+                        </h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li class="mb-2" style="color: var(--text-primary);">
+                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-green); font-size: 1.1rem;"></i>
+                                        <span style="color: var(--text-primary);">Régression linéaire</span>
+                                    </li>
+                                    <li class="mb-2" style="color: var(--text-primary);">
+                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-green); font-size: 1.1rem;"></i>
+                                        <span style="color: var(--text-primary);">Régression logistique</span>
+                                    </li>
+                                    <li class="mb-2" style="color: var(--text-primary);">
+                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-green); font-size: 1.1rem;"></i>
+                                        <span style="color: var(--text-primary);">Arbre de décision</span>
+                                    </li>
+                                    <li class="mb-2" style="color: var(--text-primary);">
+                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-green); font-size: 1.1rem;"></i>
+                                        <span style="color: var(--text-primary);">Random Forest</span>
+                                    </li>
+                                    <li class="mb-2" style="color: var(--text-primary);">
+                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-green); font-size: 1.1rem;"></i>
+                                        <span style="color: var(--text-primary);">K-Nearest Neighbors</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li class="mb-2" style="color: var(--text-primary);">
+                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-green); font-size: 1.1rem;"></i>
+                                        <span style="color: var(--text-primary);">Support Vector Machine</span>
+                                    </li>
+                                    <li class="mb-2" style="color: var(--text-primary);">
+                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-green); font-size: 1.1rem;"></i>
+                                        <span style="color: var(--text-primary);">Naïf Bayésien</span>
+                                    </li>
+                                    <li class="mb-2" style="color: var(--text-primary);">
+                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-green); font-size: 1.1rem;"></i>
+                                        <span style="color: var(--text-primary);">K-Means</span>
+                                    </li>
+                                    <li class="mb-2" style="color: var(--text-primary);">
+                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-green); font-size: 1.1rem;"></i>
+                                        <span style="color: var(--text-primary);">Réseau de neurones (MLP)</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="mb-3" style="color: var(--accent-cyan); font-size: 1.1rem; font-weight: 600;">
+                            <i class="bi bi-speedometer2" style="color: var(--accent-cyan);"></i> Évaluations
+                        </h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2" style="color: var(--text-primary);">
+                                <i class="bi bi-graph-up-arrow me-2" style="color: var(--accent-cyan); font-size: 1.1rem;"></i>
+                                <span style="color: var(--text-primary);">Accuracy, F1-score, Precision, Recall (Classification)</span>
+                            </li>
+                            <li class="mb-2" style="color: var(--text-primary);">
+                                <i class="bi bi-graph-up-arrow me-2" style="color: var(--accent-cyan); font-size: 1.1rem;"></i>
+                                <span style="color: var(--text-primary);">RMSE, MAE, R² Score (Régression)</span>
+                            </li>
+                            <li class="mb-2" style="color: var(--text-primary);">
+                                <i class="bi bi-graph-up-arrow me-2" style="color: var(--accent-cyan); font-size: 1.1rem;"></i>
+                                <span style="color: var(--text-primary);">Silhouette Score (Clustering)</span>
+                            </li>
+                            <li class="mb-2" style="color: var(--text-primary);">
+                                <i class="bi bi-image me-2" style="color: var(--accent-cyan); font-size: 1.1rem;"></i>
+                                <span style="color: var(--text-primary);">Visualisations interactives</span>
+                            </li>
+                            <li class="mb-2" style="color: var(--text-primary);">
+                                <i class="bi bi-save me-2" style="color: var(--accent-cyan); font-size: 1.1rem;"></i>
+                                <span style="color: var(--text-primary);">Sauvegarde des modèles</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

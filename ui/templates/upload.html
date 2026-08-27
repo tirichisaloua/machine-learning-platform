@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Importer un dataset - Application ML{% endblock %}
+
+{% block content %}
+<div class="step-indicator">
+    <div class="step active">
+        <i class="bi bi-cloud-upload fs-4"></i>
+        <span>Import</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-table fs-4"></i>
+        <span>Dataset</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-sliders fs-4"></i>
+        <span>Préprocessing</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-cpu fs-4"></i>
+        <span>Modèle</span>
+    </div>
+    <div class="step">
+        <i class="bi bi-graph-up fs-4"></i>
+        <span>Résultats</span>
+    </div>
+</div>
+
+<div class="row fade-in">
+    <div class="col-12">
+        <div class="card slide-up">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-cloud-upload"></i> Importer un fichier CSV ou Excel
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" id="upload-form">
+                    <div class="mb-4">
+                        <label for="dataset" class="form-label">
+                            <i class="bi bi-file-earmark-spreadsheet"></i> Sélectionner un fichier CSV ou Excel
+                        </label>
+                        <input type="file" 
+                               class="form-control form-control-lg" 
+                               id="dataset" 
+                               name="dataset" 
+                               accept=".csv,.xlsx,.xls" 
+                               required>
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Formats acceptés : CSV (Comma Separated Values) et Excel (.xlsx, .xls)
+                        </div>
+                        <div id="file-info"></div>
+                    </div>
+                    
+                    
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg hover-glow">
+                            <i class="bi bi-upload"></i> Importer le dataset
+                        </button>
+                        <a href="{{ url_for('home') }}" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Retour
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if error %}
+<div class="row mt-3 fade-in">
+    <div class="col-12">
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i> {{ error }}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

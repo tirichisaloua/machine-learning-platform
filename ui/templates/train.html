@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Entraînement - Application ML{% endblock %}
+
+{% block content %}
+<div class="step-indicator">
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Import</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Dataset</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Préprocessing</span>
+    </div>
+    <div class="step completed">
+        <i class="bi bi-check-circle fs-4"></i>
+        <span>Modèle</span>
+    </div>
+    <div class="step active">
+        <i class="bi bi-play-circle fs-4"></i>
+        <span>Entraînement</span>
+    </div>
+</div>
+
+<div class="row fade-in">
+    <div class="col-12">
+        <div class="card slide-up">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-play-circle"></i> Paramètres d'entraînement
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-4">
+                    <h6 class="mb-3">
+                        <i class="bi bi-info-circle"></i> Configuration
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Type de problème :</strong>
+                            <br>
+                            <span class="badge bg-primary">{{ problem_type }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Modèle :</strong>
+                            <br>
+                            <span class="badge bg-success">{{ model_name }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Colonne cible :</strong>
+                            <br>
+                            <span class="badge bg-info">{{ target_column }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" id="train-form">
+                    <div class="mb-4">
+                        <h6 class="mb-3">
+                            <i class="bi bi-sliders"></i> Ratio Train/Test
+                        </h6>
+                        <label for="test_size" class="form-label">
+                            Proportion pour le test : <span id="test_size_value" class="badge bg-primary">20%</span>
+                        </label>
+                        <input type="range" 
+                               class="form-range" 
+                               id="test_size" 
+                               name="test_size" 
+                               min="0.1" 
+                               max="0.5" 
+                               step="0.05" 
+                               value="0.2">
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Le reste sera utilisé pour l'entraînement (80% par défaut)
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        <strong>Attention :</strong> L'entraînement peut prendre quelques secondes selon la taille du dataset.
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg hover-glow">
+                            <i class="bi bi-play-fill"></i> Lancer l'entraînement
+                        </button>
+                        <a href="{{ url_for('model_selection') }}" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Retour
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+    const slider = document.getElementById('test_size');
+    const output = document.getElementById('test_size_value');
+    
+    if (slider && output) {
+        slider.addEventListener('input', function() {
+            const value = (this.value * 100).toFixed(0);
+            output.textContent = value + '%';
+        });
+    }
+</script>
+{% endblock %}
